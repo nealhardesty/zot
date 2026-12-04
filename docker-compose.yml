@@ -1,0 +1,18 @@
+# zot registry, served to the tailnet by `tailscale serve` (https://zot.tail410fa.ts.net -> 127.0.0.1:5000).
+# Settings live in ./config.json. See ./Makefile (`make help`) for the usual operations.
+services:
+  zot:
+    image: ghcr.io/project-zot/zot:${ZOT_TAG:-latest}
+    container_name: zot
+    restart: always
+    command: ["serve", "/etc/zot/config.json"]
+    ports:
+      - "127.0.0.1:5000:5000"   # loopback only; tailscale serve is the way in
+    volumes:
+      - /var/lib/registry:/var/lib/registry
+      - ./config.json:/etc/zot/config.json:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
